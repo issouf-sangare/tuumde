@@ -19,7 +19,7 @@ CHANGEMENTS DE SÉCURITÉ
 CONFIGURATION
 1. Créez/ouvrez Firebase Console : https://console.firebase.google.com/
 2. Authentication : activez Email/Password, créez un compte admin dédié.
-3. Ajoutez la config Firebase Web dans index.html.
+3. La configuration Firebase Web du projet tuumde-2ba8d est déjà intégrée dans index.html.
 4. Remplacez REMPLACER_PAR_UID_ADMIN par l’UID du compte admin dans
    index.html ET firestore.rules.
 5. Firestore Database : déployez firestore.rules en mode production.
@@ -92,3 +92,11 @@ Le site porte désormais le nom Tuumde, avec logo SVG intégré, slogan « Trouv
 
 INTERFACE TUUMDE — VERSION MAQUETTE
 Cette version refond l’accueil : barre d’informations, grand logo et slogan, boutons Connexion/Inscription, navigation verte, bannière hero, recherche multi-critères, raccourcis, bandeau de confiance et affichage responsive. Les fonctions Firebase, administration et import/export JSON sont conservées.
+
+
+VERSION V4 — INTERFACE OPTIMISÉE
+- Accueil plus orienté recherche et accès rapide.
+- Sections dédiées Concours, Stages/Apprentissages, Conseils, Alertes et À propos.
+- Navigation sticky, cartes et mise en page responsive améliorées.
+- UID administrateur intégré dans index.html : 9EY1XF08FNSc7GOJYefoliHP4ku2.
+- Les sections Concours/Stages sont des rubriques de navigation du portail ; elles affichent les annonces de la base lorsqu’elles sont publiées et catégorisées.
