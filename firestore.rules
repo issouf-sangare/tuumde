@@ -1,0 +1,48 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null &&
+        request.auth.uid == "REMPLACER_PAR_UID_ADMIN";
+    }
+
+    function validJob(data) {
+      return data.keys().hasOnly([
+          "title", "company", "location", "sector", "contract", "level",
+          "published", "deadline", "description", "url", "verified",
+          "status", "createdAt"
+        ]) &&
+        data.keys().hasAll([
+          "title", "company", "location", "sector", "contract",
+          "level", "published", "deadline", "description", "url",
+          "verified", "status"
+        ]) &&
+        data.title is string && data.title.size() > 0 && data.title.size() <= 160 &&
+        data.company is string && data.company.size() > 0 && data.company.size() <= 160 &&
+        data.location is string && data.location.size() > 0 && data.location.size() <= 120 &&
+        data.sector is string && data.sector.size() <= 100 &&
+        data.contract is string && data.contract.size() <= 80 &&
+        data.level is string && data.level.size() <= 120 &&
+        data.published is string && data.published.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+        data.deadline is string && data.deadline.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+        data.description is string && data.description.size() <= 5000 &&
+        data.url is string && data.url.matches('^https://[^\\s]+$') &&
+        data.verified is bool &&
+        data.status in ["active", "draft", "archived"];
+    }
+
+    match /jobs/{jobId} {
+      // Public : uniquement les annonces explicitement actives et vérifiées.
+      // Les brouillons et offres non vérifiées ne sont pas accessibles.
+      allow read: if isAdmin() ||
+        (resource.data.status == "active" && resource.data.verified == true);
+
+      // Seul l'administrateur peut créer/modifier/supprimer, avec schéma strict.
+      allow create: if isAdmin() && validJob(request.resource.data);
+      allow update: if isAdmin() && validJob(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // Tout autre document est inaccessible par défaut.
+  }
+}
