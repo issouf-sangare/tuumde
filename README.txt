@@ -101,3 +101,18 @@ MISE À JOUR DU 30/12/2026
 - Messages de connexion améliorés pour les erreurs Firebase courantes.
 - firestore.rules actualisé avec le même UID.
 IMPORTANT : la connexion réelle dépend du compte/mot de passe Authentication et du fournisseur E-mail/Mot de passe activé dans la console. Le code ne peut pas corriger un mot de passe incorrect.
+
+
+AUTHENTIFICATION — VERSION ACTUALISÉE
+-----------------------------------
+- Configuration Firebase Web du projet tuumde-2ba8d intégrée à index.html.
+- UID admin configuré : vpstTIh5wegeMxDRixe6UCtorJh2.
+- Formulaire de connexion avec validation des champs et messages Firebase traduits.
+- Bouton « Mot de passe oublié ? » pour envoyer un e-mail Firebase de réinitialisation.
+- Après authentification, l’UID est vérifié ; tout autre compte est déconnecté/refusé.
+
+Si la connexion échoue encore : dans Firebase Console > Authentication > Méthode de connexion,
+activez E-mail/Mot de passe. Vérifiez que l’adresse saisie correspond à un compte actif,
+réinitialisez le mot de passe, puis Authentication > Paramètres > Domaines autorisés :
+issouf-sangare.github.io doit être présent. Le code ne peut pas vérifier votre mot de passe
+ni confirmer le test réel du service Firebase depuis le fichier local.
