@@ -27,7 +27,7 @@ dialog{border:0;border-radius:16px;max-width:680px;width:calc(100% - 24px);paddi
 <main><div class="toolbar"><div><h2 style="margin:0">Offres récentes</h2><div class="stats" id="stats">Chargement des annonces…</div></div></div>
 <div id="jobs" class="jobs"></div><div id="empty" class="empty" hidden>Aucune offre active ne correspond à votre recherche. Essayez d’autres filtres.</div></main>
 <footer>Tuumde · Portail d’opportunités professionnelles au Burkina Faso<br>Vérifiez toujours les conditions auprès du recruteur. Ne payez jamais pour postuler.</footer>
-<dialog id="adminDialog"><div id="adminPanel"><h2>Administration Tuumde</h2><p>Connectez-vous avec votre compte Firebase Auth autorisé.</p><div class="field"><label>E-mail</label><input id="email" type="email"></div><div class="field"><label>Mot de passe</label><input id="password" type="password"></div><button id="login">Se connecter</button> <button class="secondary" id="resetPassword">Mot de passe oublié ?</button> <button class="secondary" id="closeAdmin">Fermer</button><p class="small" id="authMsg"></p></div></dialog>
+<dialog id="adminDialog"><div id="adminPanel"><h2>Administration Tuumde</h2><p>Connectez-vous avec votre compte Firebase Auth autorisé.</p><div class="field"><label>E-mail</label><input id="email" type="email"></div><div class="field"><label>Mot de passe</label><input id="password" type="password"></div><button id="login">Se connecter</button> <button class="secondary" id="closeAdmin">Fermer</button><p class="small" id="authMsg"></p></div></dialog>
 <dialog id="editDialog"><h2>Publier une offre</h2><form id="jobForm"><div class="formgrid">
 <div class="field"><label>Intitulé du poste *</label><input name="title" required></div><div class="field"><label>Employeur *</label><input name="company" required></div>
 <div class="field"><label>Ville / région *</label><input name="location" required placeholder="Ouagadougou, Bobo-Dioulasso…"></div><div class="field"><label>Secteur</label><select name="sector"><option>Administration</option><option>Agriculture / Élevage</option><option>Commerce / Vente</option><option>Finance / Comptabilité</option><option>Informatique / Télécoms</option><option>ONG / Humanitaire</option><option>BTP / Industrie</option><option>Transport / Logistique</option><option>Restauration / Services</option><option>Autre</option></select></div>
@@ -44,15 +44,8 @@ dialog{border:0;border-radius:16px;max-width:680px;width:calc(100% - 24px);paddi
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 /* Remplacez les valeurs ci-dessous par la configuration de votre application Firebase. */
-const firebaseConfig={
-  apiKey:"AIzaSyDlC9qxfNOWSLyfxoiG-esqzi3wds86H2Y",
-  authDomain:"tuumde-2ba8d.firebaseapp.com",
-  projectId:"tuumde-2ba8d",
-  storageBucket:"tuumde-2ba8d.firebasestorage.app",
-  messagingSenderId:"450740325736",
-  appId:"1:450740325736:web:d4a20cc9a6a7d1c21e1add"
-};
-const ADMIN_UID="vpstTIh5wegeMxDRixe6UCtorJh2";
+const firebaseConfig={apiKey:"VOTRE_API_KEY",authDomain:"VOTRE_PROJET.firebaseapp.com",projectId:"VOTRE_PROJECT_ID",appId:"VOTRE_APP_ID"};
+const ADMIN_UID="REMPLACER_PAR_UID_ADMIN";
 let db=null,auth=null,user=null,allJobs=[];
 const $=id=>document.getElementById(id);
 const today=()=>new Date().toISOString().slice(0,10);
@@ -67,45 +60,13 @@ $("jobs").innerHTML=list.map(j=>`<article class="job"><h3>${escapeHtml(j.title)}
 async function load(isAdmin=false){if(!db){allJobs=[];render();return}try{let ref=db.collection("jobs");let snap=isAdmin?await ref.get():await ref.where("status","==","active").where("verified","==",true).get();allJobs=snap.docs.map(d=>({id:d.id,...d.data()}));render()}catch(e){console.error("Load blocked by security rules",e);allJobs=[];render();$("stats").textContent="Chargement sécurisé impossible. Vérifiez la configuration Firebase et les règles."}}
 $("adminBtn").onclick=()=>{if(user&&user.uid===ADMIN_UID){showAdmin()}else $("adminDialog").showModal()};
 $("closeAdmin").onclick=()=>$("adminDialog").close();
-function authErrorMessage(e){
- const messages={
-  "auth/invalid-email":"Adresse e-mail invalide.",
-  "auth/missing-password":"Saisissez votre mot de passe.",
-  "auth/invalid-credential":"Identifiants incorrects ou compte non authentifiable. Vérifiez le mot de passe et le mode E-mail/Mot de passe dans Firebase.",
-  "auth/wrong-password":"Mot de passe incorrect. Réinitialisez-le si nécessaire.",
-  "auth/user-not-found":"Aucun compte correspondant. Vérifiez l’adresse ou créez le compte dans Firebase Authentication.",
-  "auth/user-disabled":"Ce compte a été désactivé dans Firebase.",
-  "auth/too-many-requests":"Trop de tentatives. Patientez avant de réessayer.",
-  "auth/network-request-failed":"Connexion réseau impossible. Vérifiez Internet puis réessayez.",
-  "auth/operation-not-allowed":"La connexion E-mail/Mot de passe n’est pas activée dans Firebase Authentication.",
-  "auth/unauthorized-domain":"Le domaine GitHub Pages doit être ajouté aux domaines autorisés de Firebase Authentication."
- };
- return messages[e.code]||("Erreur Firebase : "+(e.code||e.message||"échec inconnu"));
-}
-$("login").onclick=async()=>{
- const email=$("email").value.trim(),password=$("password").value;
- $("authMsg").textContent="";
- if(!auth){$("authMsg").textContent="Firebase n’est pas configuré. Vérifiez la configuration du site.";return}
- if(!email||!password){$("authMsg").textContent="Saisissez votre e-mail et votre mot de passe.";return}
- $("login").disabled=true;$("login").textContent="Connexion…";
- try{const credential=await auth.signInWithEmailAndPassword(email,password);
-  if(credential.user.uid!==ADMIN_UID){await auth.signOut();$("authMsg").textContent="Connexion réussie, mais ce compte n’est pas autorisé comme administrateur (UID non autorisé).";return}
-  user=credential.user;$("adminDialog").close();showAdmin();
- }catch(e){$("authMsg").textContent=authErrorMessage(e)}
- finally{$("login").disabled=false;$("login").textContent="Se connecter"}
-};
-$("resetPassword").onclick=async()=>{
- const email=$("email").value.trim();
- if(!email){$("authMsg").textContent="Saisissez d’abord votre adresse e-mail pour recevoir le lien de réinitialisation.";return}
- try{await auth.sendPasswordResetEmail(email);$("authMsg").textContent="Si cette adresse correspond à un compte, un e-mail de réinitialisation a été envoyé. Vérifiez aussi les courriers indésirables."}
- catch(e){$("authMsg").textContent=authErrorMessage(e)}
-};
+$("login").onclick=async()=>{if(!auth){$("authMsg").textContent="Firebase n’est pas configuré. Consultez le README pour connecter votre projet.";return}try{await auth.signInWithEmailAndPassword($("email").value,$("password").value);if(auth.currentUser.uid!==ADMIN_UID){await auth.signOut();throw Error("Compte non autorisé comme administrateur.")}user=auth.currentUser;$("adminDialog").close();showAdmin()}catch(e){$("authMsg").textContent=e.message}};
 function showAdmin(){if(!user||user.uid!==ADMIN_UID){alert("Accès administrateur refusé.");return}$("editDialog").showModal();$("jobForm").elements.published.value=today();listAdmin()}
 $("cancelEdit").onclick=()=>$("editDialog").close();
 $("jobForm").onsubmit=async e=>{e.preventDefault();let f=new FormData(e.target),j=Object.fromEntries(f.entries());j.verified=j.verified==="true";j.createdAt=new Date().toISOString();if(j.deadline<today()){ $("saveMsg").textContent="La date limite est passée : cette offre ne sera pas publiée comme active.";return}
 try{if(!db||!user||user.uid!==ADMIN_UID){throw Error("Publication désactivée : Firebase et un compte administrateur autorisé sont obligatoires.");}
 if(!/^https:\/\//i.test(j.url)){throw Error("Le lien de candidature doit utiliser HTTPS.");}
-await db.collection("jobs").add(j);e.target.reset();$("saveMsg").textContent="Offre enregistrée.";await load();listAdmin()}catch(err){$("saveMsg").textContent="Erreur : "+err.message}};
+await db.collection("jobs").add(j)e.target.reset();$("saveMsg").textContent="Offre enregistrée.";await load();listAdmin()}catch(err){$("saveMsg").textContent="Erreur : "+err.message}};
 async function listAdmin(){if(!db||!user||user.uid!==ADMIN_UID){$("adminJobs").textContent="Accès administrateur requis.";return}await load(true);let arr=allJobs;$("adminJobs").innerHTML=arr.map(j=>`<div class="adminrow"><span>${escapeHtml(j.title)}<br><small>${escapeHtml(j.deadline)} · ${escapeHtml(j.status)}</small></span><button onclick="delJob('${escapeHtml(j.id||j.title)}')">Supprimer</button></div>`).join("")||"Aucune annonce."}
 window.delJob=async id=>{if(!confirm("Supprimer cette annonce ?"))return;try{if(db&&user&&user.uid===ADMIN_UID)await db.collection("jobs").doc(id).delete();else{throw Error("Suppression Firebase indisponible : configuration requise.")}await load();listAdmin()}catch(e){alert(e.message)}};
 $("logout").onclick=async()=>{if(auth)await auth.signOut();user=null;$("editDialog").close()};
@@ -116,7 +77,7 @@ function normalizeImportedJob(raw){
   ["title","company","location","sector","contract","level","published","deadline","description","url"].forEach(k=>j[k]=String(raw[k]??"").trim());
   if(!j.title||!j.company||!j.location||!j.published||!j.deadline||!j.url)throw Error("Une offre manque un champ obligatoire (titre, employeur, lieu, dates ou lien).");
   if(!/^https:\/\//i.test(j.url))throw Error("Lien non HTTPS détecté : "+j.title);
-  if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(j.published)||!/^\\d{4}-\\d{2}-\\d{2}$/.test(j.deadline))throw Error("Dates au format AAAA-MM-JJ requises : "+j.title);
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(j.published)||!/^\d{4}-\d{2}-\d{2}$/.test(j.deadline))throw Error("Dates au format AAAA-MM-JJ requises : "+j.title);
   if(j.deadline<j.published)throw Error("Date limite antérieure à la publication : "+j.title);
   j.verified=false;j.status="draft";j.createdAt=new Date().toISOString();
   return j;
